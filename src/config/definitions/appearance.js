@@ -186,6 +186,16 @@ export const killEffect = {
 };
 
 /**
+ * 角色互动大字配置
+ * @type {Object}
+ */
+export const actionText = {
+	name: "角色互动大字",
+	intro: "技能、卡牌等文字生效时的显示。",
+	init: true,
+};
+
+/**
  * 整体外观折叠结束标记
  * @type {Object}
  */
@@ -210,5 +220,6 @@ export const appearanceConfigs = {
 	dynamicSkin,
 	dynamicSkinOutcrop,
 	killEffect,
+	actionText,
 	outward_title_end,
 };

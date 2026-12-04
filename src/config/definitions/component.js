@@ -5,7 +5,7 @@
  */
 import { lib } from "noname";
 import { createCollapseTitle, createCollapseEnd } from "../utils.js";
-import { onJindutiaoYangshiUpdate, onJindutiaoSetBlur, onJindutiaoSetUpdate, onJDTSYangshiUpdate, onGTBBYangshiClick, onPlayerMarkStyleUpdate, onLoadingStyleUpdate, onGainSkillsVisibleUpdate } from "../handlers/component-handlers.js";
+import { onJindutiaoYangshiUpdate, onJindutiaoSetBlur, onJindutiaoSetUpdate, onJDTSYangshiUpdate, onGTBBYangshiClick, onPlayerMarkStyleUpdate, onPlayerMarkOnTopUpdate, onLoadingStyleUpdate, onGainSkillsVisibleUpdate, onFoldDerivedSkillUpdate } from "../handlers/component-handlers.js";
 
 /**
  * 部件管理折叠标题
@@ -136,6 +136,17 @@ export const playerMarkStyle = {
 };
 
 /**
+ * 标记置顶
+ * @type {Object}
+ */
+export const playerMarkOnTop = {
+	name: "标记置顶",
+	init: false,
+	intro: "武将牌上的标记置顶。",
+	update: onPlayerMarkOnTopUpdate,
+};
+
+/**
  * 生成loading框选项
  * @returns {Object} loading框选项映射
  */
@@ -177,6 +188,17 @@ export const gainSkillsVisible = {
 };
 
 /**
+ * 派生技能折叠配置
+ * @type {Object}
+ */
+export const foldDerivedSkills = {
+	name: "派生技能折叠",
+	intro: "折叠一次性获得的多个派生技能。",
+	init: false,
+	update: onFoldDerivedSkillUpdate,
+};
+
+/**
  * 武将详情插件配置
  * @type {Object}
  */
@@ -206,8 +228,10 @@ export const componentConfigs = {
 	GTBBFont,
 	GTBBTime,
 	playerMarkStyle,
+	playerMarkOnTop,
 	loadingStyle,
 	gainSkillsVisible,
+	foldDerivedSkills,
 	characterPlugin,
 	component_title_end,
 };
