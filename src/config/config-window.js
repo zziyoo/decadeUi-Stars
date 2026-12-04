@@ -177,7 +177,8 @@ function loadConfigs(container, tabId) {
 			toggle.appendChild(slider);
 
 			toggle.onclick = function () {
-				const newValue = !lib.config[configKey];
+				const currentValue = lib.config[configKey];
+				const newValue = !(currentValue !== undefined ? currentValue : configDef.init);
 				game.saveConfig(configKey, newValue);
 
 				toggle.className = `decade-config-toggle ${newValue ? "on" : "off"}`;
@@ -312,6 +313,7 @@ function getConfigsByTab(tabId) {
 			{ key: "dynamicSkin", name: "动态皮肤", type: "toggle" },
 			{ key: "dynamicSkinOutcrop", name: "动皮露头", type: "toggle" },
 			{ key: "killEffect", name: "击杀特效", type: "toggle" },
+			{ key: "actionText", name: "角色互动大字", type: "toggle" },
 		],
 		card: [
 			{ isTitle: true, name: "卡牌效果" },
@@ -340,8 +342,10 @@ function getConfigsByTab(tabId) {
 			{ key: "GTBBFont", name: "播报字体", type: "select" },
 			{ key: "GTBBTime", name: "时间间隔", type: "select" },
 			{ key: "playerMarkStyle", name: "标记样式", type: "select" },
+			{ key: "playerMarkOnTop", name: "标记置顶", type: "toggle" },
 			{ key: "loadingStyle", name: "光标+loading框", type: "select" },
 			{ key: "gainSkillsVisible", name: "获得技能显示", type: "select" },
+			{ key: "foldDerivedSkills", name: "派生技能折叠", type: "toggle" },
 			{ isTitle: true, name: "插件功能" },
 			{ key: "characterPlugin", name: "武将详情插件", type: "toggle" },
 		],
