@@ -16,7 +16,7 @@
  *     2026-10-03 修订：曾人为包一层 `<扩展名>/` 中文根目录，导入端按原始字节解析条目名时
  *     该层显示为乱码 ⇒ 取消前缀；真实中文路径照旧按 GBK 写名字节（见 encodeZipFileName）。
  *   - Lite Package（`<扩展名>-<版本>-lite.zip`）：次完整包，保留本体与共享资源，
- *     modules/ 仅携带默认下载索引，七个可选分包由玩家按需安装；不覆盖已有安装记录。
+ *     modules/ 仅携带默认下载索引，八个可选分包由玩家按需安装；不覆盖已有安装记录。
  *   - `RELEASE-NOTES.md`：Release 说明草稿 + 上传清单（每个资产的字节数与 sha256）。
  *
  * P19 追加：同一份索引对象输出三处——`dist/release/`（Release 资产）、
@@ -240,7 +240,7 @@ export function distFiles(distDir = DIST_DIR, excludeAbs = null) {
 export function buildReleaseNotes({ tag, name, version, coreVersion, index, packs, full, lite, indexAsset }) {
 	const rows = [
 		`| \`${full.file}\` | ${full.bytes} | \`${full.sha256}\` | 整份扩展（Core + 全部包），解压到 \`resources/app/extension/${name}/\` 即用（包内条目＝dist/ 相对路径，同原版手动打包） |`,
-		`| \`${lite.file}\` | ${lite.bytes} | \`${lite.sha256}\` | 次完整包（本体 + 共享资源 + 模块索引，不含七个可选分包），覆盖更新保留自选模块及安装记录，分包可在游戏内按需安装 |`,
+		`| \`${lite.file}\` | ${lite.bytes} | \`${lite.sha256}\` | 次完整包（本体 + 共享资源 + 模块索引，不含八个可选分包），覆盖更新保留自选模块及安装记录，分包可在游戏内按需安装 |`,
 		`| \`${indexAsset.file}\` | ${indexAsset.bytes} | \`${indexAsset.sha256}\` | 模块索引（Release 远程索引）。整包内已内置同一份作默认模块源；这份供自定义模块源与外部客户端使用，**必须**上传 |`,
 		...packs.map(pack => `| \`${pack.zip.file}\` | ${pack.zip.bytes} | \`${pack.zip.sha256}\` | ${pack.id}@${pack.version} 分包（${pack.manifest.type}） |`),
 	];
@@ -260,7 +260,7 @@ export function buildReleaseNotes({ tag, name, version, coreVersion, index, pack
 		"",
 		"1. 想按需安装模块，下载次完整包 `" + lite.file + "`；想预装全部模块，下载整包 `" + full.file + "`。",
 		"2. 解压到一个目录（如 `" + name + "/`）后整体放进 `无名杀/resources/app/extension/`（目录名可改，`info.json` 在该目录下即认）。",
-		"3. 次完整包中的七个可选分包均未安装，进入游戏后可在模块管理窗口按需下载安装。",
+		"3. 次完整包中的八个可选分包均未安装，进入游戏后可在模块管理窗口按需下载安装。",
 		"",
 		"从整包切换到次完整包时，请解压到干净的扩展目录；覆盖旧目录不会自动删除已有分包。",
 		"以后用次完整包覆盖更新本体时，会保留你已自行安装的模块与安装记录，无需重新安装或删除分包。",
@@ -582,7 +582,7 @@ async function main() {
 	if (LIST_ONLY) {
 		for (const pack of packs) console.log(`${pack.id}@${pack.version} → ${pack.file}`);
 		console.log(`${info.name}@${info.version} → ${info.name}-${info.version}-full.zip（整包）`);
-		console.log(`${info.name}@${info.version} → ${info.name}-${info.version}-lite.zip（次完整包，不含七个分包）`);
+		console.log(`${info.name}@${info.version} → ${info.name}-${info.version}-lite.zip（次完整包，不含八个分包）`);
 		return;
 	}
 

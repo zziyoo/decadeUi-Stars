@@ -11,7 +11,7 @@ import { getModuleSystem } from "./moduleSystem.js";
 const EXCLUDED_MODES = ["chess", "tafang", "hs_hearthstone"];
 
 /** 已拆分为独立样式包的样式ID（其单体CSS副本已删除，未安装时跳过加载） */
-const MIGRATED_STYLE_IDS = new Set(["decade", "mobile", "yjcm", "online", "baby", "codename"]);
+const MIGRATED_STYLE_IDS = new Set(["decade", "mobile", "yjcm", "online", "baby", "codename", "ol3d"]);
 
 // P1：样式映射唯一数据源已收口至 styleRuntime.js（任务书§13）。
 // P2：本模块的JS/CSS加载经 resourceLoader.getAsset(moduleId, path) 寻址——

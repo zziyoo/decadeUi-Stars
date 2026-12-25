@@ -4,13 +4,15 @@
 	"author": "子右",
 	"diskURL": "https://github.com/zziyoo/decadeUi-Stars",
 	"forumURL": "",
-	"version": "1.5.2",
-	"minNonameVersion": "1.11.6.1",
+	"version": "1.5.3",
+	"minNonameVersion": "1.11.7",
 	"importConfig": [
 		{
 			"name": "骨骼包",
 			"path": "./",
-			"condition": ["src/skins/dynamicSkin.js"]
+			"condition": [
+				"src/skins/dynamicSkin.js"
+			]
 		}
 	]
 }

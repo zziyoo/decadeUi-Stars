@@ -298,6 +298,7 @@ function getDeathImageUrl(style, identity, player) {
 	const { resourceLoader } = getModuleSystem();
 	const styleMap = {
 		onlineUI: ["online", `image/styles/online/dead4_${identity}.png`],
+		threedol: ["ol3d", `image/styles/online/dead4_${identity}.png`],
 		babysha: ["baby", `image/styles/baby/dead3_${identity}.png`],
 		codename: ["codename", `image/styles/codename/dead_${identity}.png`],
 	};
@@ -342,7 +343,7 @@ export function playerSkill(name, type, color, avatar) {
 
 			decadeUI.delay(2500);
 			// 技能特效不属 kill-effect Feature（原版无此开关），这里与原版保持一致的直接调用
-			if (name) decadeUI.effect.skill(player, name, avatar);
+			if (name) decadeUI.effect.skill(player, name, avatar, color);
 		},
 		this,
 		type,

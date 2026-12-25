@@ -14,6 +14,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { packVersion } from "./helpers/packVersion.mjs";
 
 globalThis.decadeUIName = "十周年UI-Stars";
 globalThis.window = { decadeUIName: "十周年UI-Stars", decadeUIPath: "file:///ext/extension/十周年UI-Stars/" };
@@ -89,7 +90,7 @@ for (const mode of ["empty", "skill", "foreign"]) {
 }
 
 // 4) online 皮肤不得再挂第二层无守卫拦截
-const online = fs.readFileSync(new URL("../modules/online/1.5.0/ui/lbtn/skins/online.js", import.meta.url), "utf8");
+const online = fs.readFileSync(new URL(`../modules/online/${packVersion("online")}/ui/lbtn/skins/online.js`, import.meta.url), "utf8");
 assert.doesNotMatch(online, /initCancelOverride/);
 assert.doesNotMatch(online, /ui\.click\.cancel\s*=/);
 

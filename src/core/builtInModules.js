@@ -31,6 +31,7 @@ const STYLES = [
 	{ id: "online", name: "Online", value: "onlineUI", skin: "online", player: 4, pack: true, capabilities: ["player-frame", "lbtn", "online-chat", "online-gift"] },
 	{ id: "baby", name: "欢乐三国杀", value: "babysha", skin: "baby", player: 5, pack: true, capabilities: ["player-frame", "lbtn"] },
 	{ id: "codename", name: "名将杀", value: "codename", skin: "codename", player: 6, pack: true, capabilities: ["player-frame", "lbtn"] },
+	{ id: "ol3d", name: "OL3D", value: "threedol", skin: "online", player: 7, pack: true, capabilities: ["player-frame", "lbtn", "online-chat", "online-gift"] },
 ];
 
 /**

@@ -40,11 +40,11 @@ const { normalizeManifest } = await import("../src/core/manifest.js");
 /** builtIn 登记与运行时同源用 Core 版本（info.json）；分包磁盘路径另走 installed.json 台账解析 */
 const CORE_VERSION = JSON.parse(fs.readFileSync("info.json", "utf8")).version;
 /** 各分包盘上真实版本（与 Core 独立管理：Core bump 后分包可以仍在旧版） */
-const INSTALLED = Object.fromEntries(["decade", "mobile", "yjcm", "online", "baby", "codename"].map(id => [id, packVersion(id)]));
+const INSTALLED = Object.fromEntries(["decade", "mobile", "yjcm", "online", "baby", "codename", "ol3d"].map(id => [id, packVersion(id)]));
 for (const [id, installed] of Object.entries(INSTALLED)) {
 	assert.ok(installed, `${id} 在盘上没有分包：modules/${id}/<version>/ 不存在`);
 }
-const SIX = ["decade", "mobile", "yjcm", "online", "baby", "codename"];
+const SIX = ["decade", "mobile", "yjcm", "online", "baby", "codename", "ol3d"];
 
 // ── 1. 切换的生命周期：只写配置，别的什么都不做 ────────────────────────────
 {
@@ -88,8 +88,10 @@ function getConfigOf(key, writes) {
 // ── 2. 映射表与内置注册不许漂移 ────────────────────────────────────────
 {
 	assert.deepEqual([...STYLE_CONFIG_VALUES].sort(), Object.keys(STYLE_TO_MODULE).sort(), "配置值集合与映射表键集必须一致");
-	assert.equal(new Set(Object.values(STYLE_TO_MODULE)).size, 6, "六个配置值必须映射到六个不同模块 id");
-	assert.equal(new Set(Object.values(STYLE_TO_SKIN)).size, 6, "六个配置值必须映射到六个不同皮肤名");
+	assert.equal(new Set(Object.values(STYLE_TO_MODULE)).size, 7, "七个配置值必须映射到七个不同模块 id");
+	assert.equal(new Set(Object.values(STYLE_TO_SKIN)).size, 6, "OL3D 与 OL 复用相同插件名");
+	assert.equal(STYLE_TO_SKIN.threedol, STYLE_TO_SKIN.onlineUI);
+	assert.equal(STYLE_TO_MODULE.threedol, "ol3d");
 	assert.deepEqual(Object.keys(STYLE_TO_MODULE).sort(), Object.keys(STYLE_TO_SKIN).sort(), "两张表的配置值必须同集");
 	assert.deepEqual([...SIX].sort(), Object.values(STYLE_TO_MODULE).sort(), "六套样式 id 必须齐全");
 
@@ -169,7 +171,8 @@ function packManifest(id, version) {
 			const file = path.join("modules", id, INSTALLED[id], rel);
 			assert.ok(fs.existsSync(file), `${file} 不存在：六套都应自带 ${rel}（包内 entry.css 声明了它）`);
 			const hex = digest(file);
-			assert.ok(!seen.has(hex), `${rel} 在 ${seen.get(hex)} 与 ${id} 两包里内容完全相同 —— 搬迁被覆盖了？`);
+			if (id === "ol3d" && rel !== "player.css") assert.equal(seen.get(hex), "online", `${rel} OL3D 应保持上游复用 OL 界面 CSS`);
+			else assert.ok(!seen.has(hex), `${rel} 在 ${seen.get(hex)} 与 ${id} 两包里内容完全相同 —— 搬迁被覆盖了？`);
 			seen.set(hex, id);
 		}
 	}
@@ -183,7 +186,9 @@ function packManifest(id, version) {
 	for (const [id, count] of fingerprints) {
 		assert.ok(count > 0, `${id} 的包内 image 目录不应为空：每套样式都拥有自己的专属图片`);
 	}
-	assert.equal(new Set(fingerprints.map(([, , hex]) => hex)).size, fingerprints.length, "六套的 image 目录指纹必须互不相同");
+	const hashes = Object.fromEntries(fingerprints.map(([id, , hex]) => [id, hex]));
+	assert.equal(hashes.ol3d, hashes.online, "OL3D 独立包复用 OL 资源，需要相同资源内容");
+	assert.equal(new Set(fingerprints.filter(([id]) => id !== "ol3d").map(([, , hex]) => hex)).size, 6, "原六套 image 目录必须互不相同");
 }
 
 console.log("p15-style-switch-contract: OK（六套切换契约 + 资源根 + CSS/图片指纹）");

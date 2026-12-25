@@ -161,6 +161,7 @@ function setupIdentityDisplay(realIdentity, player) {
 				/** @type {Record<string, [string, string]>} [模块ID, 包内镜像路径前缀] */
 				const srcMap = {
 					onlineUI: ["online", "image/styles/online/identity2_"],
+					threedol: ["ol3d", "image/styles/online/identity2_"],
 					babysha: ["baby", "image/styles/baby/identity3_"],
 					codename: ["codename", "image/styles/codename/identity5_"],
 					off: ["mobile", "image/styles/shousha/identity2_"],
@@ -195,6 +196,7 @@ export function createPlayerElement(position, noclick) {
 		node: {
 			avatar: ui.create.div(".primary-avatar", player, ui.click.avatar).hide(),
 			avatar2: ui.create.div(".deputy-avatar", player, ui.click.avatar2).hide(),
+			cap: element.create("cap", player),
 			turnedover: element.create("turned-over", player),
 			framebg: ui.create.div(".framebg", player),
 			intro: ui.create.div(".intro", player),

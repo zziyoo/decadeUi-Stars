@@ -5,6 +5,7 @@
 
 import { lib, game, ui, get, ai, _status } from "noname";
 import { getModuleSystem } from "./../core/moduleSystem.js";
+import { applyGroupCapImage } from "./groupCapImage.js";
 
 /**
  * 处理势力样式V2（强制样式2）
@@ -49,7 +50,7 @@ function handleGroupStyleV2(group) {
 					img.src = url;
 				});
 
-			if (decadeUI.config.newDecadeStyle === "onlineUI") {
+			if (["onlineUI", "threedol"].includes(decadeUI.config.newDecadeStyle)) {
 				create();
 				return;
 			}
@@ -107,9 +108,11 @@ export function definePlayerGroupProperty() {
 			set(group) {
 				if (!group) return;
 				this._group = group;
-				this.node.campWrap.dataset.camp = get.character(this.name)?.groupBorder || group;
+				const camp = get.character(this.name)?.groupBorder || group;
+				this.node.campWrap.dataset.camp = camp;
 
 				handleGroupStyleV2.call(this, group);
+				applyGroupCapImage(this.node.cap, camp);
 			},
 		},
 	});

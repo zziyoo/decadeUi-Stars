@@ -25,7 +25,7 @@ import path from "node:path";
 import { findMissingResources, validateManifest } from "../src/core/manifest.js";
 import { packVersion } from "./helpers/packVersion.mjs";
 
-const SIX = ["decade", "mobile", "yjcm", "online", "baby", "codename"];
+const SIX = ["decade", "mobile", "yjcm", "online", "baby", "codename", "ol3d"];
 // 分包版本按模块从 installed.json 台账解析（与 Core 版本独立管理）——
 // 用 info.json.version 拼包路径会在 Core 单独 bump 后指到不存在的目录
 const INSTALLED = Object.fromEntries(SIX.map(id => [id, packVersion(id)]));
@@ -75,6 +75,7 @@ function listPackFiles(id) {
 		mobile: ["image/styles/shousha/", "ui/assets/character/shousha/", "ui/assets/skill/shousha/", "audio/game_start_shousha.mp3", "assets/animation/effect_youxikaishi_shousha.atlas", "assets/animation/effect_youxikaishi_shousha.png", "assets/animation/effect_youxikaishi_shousha.skel"],
 		yjcm: ["image/styles/xinsha/", "ui/assets/character/xinsha/", "ui/assets/lbtn/SFTS/"],
 		online: ["image/styles/online/", "ui/assets/character/online/", "ui/assets/character/xinsha/xingxiang0.png"],
+		ol3d: ["image/styles/online/", "ui/assets/character/online/", "ui/assets/character/xinsha/xingxiang0.png"],
 		baby: ["image/styles/baby/", "ui/assets/character/baby/", "ui/assets/skill/baby/"],
 		codename: ["image/styles/codename/", "ui/assets/skill/codename/"],
 	};
@@ -160,7 +161,7 @@ function listPackFiles(id) {
 	// C-2：样式专属 image/styles 字面量必须与模块 ID / 寻址助手配对（抓"变量间接拼接"盲点——
 	// player-element 曾用 `decadeUIPath + (style==="off" ? fallbackPrefix : …)` 同行正则扫不到）。
 	const NON_DECADE_STYLE_LITERAL = /image\/styles\/(shousha|xinsha|online|baby|codename)\//;
-	const ROUTED_PAIRING = /getAsset\(|getModuleRel\(|\["[a-z-]+"\s*,\s*[`'"]/;
+	const ROUTED_PAIRING = /getAsset\(|getModuleRel\(|\["[a-z0-9-]+"\s*,\s*[`'"]/;
 	for (const file of SCAN_FILES) {
 		readText(file).split("\n").forEach((line, i) => {
 			if (NON_DECADE_STYLE_LITERAL.test(line)) {
@@ -214,7 +215,7 @@ function listPackFiles(id) {
 	// 动态段优先按三元字面量枚举候选（候选须逐一存在）；枚举不了再退"前缀+后缀存在任一文件"。
 	for (const file of packUiFiles) {
 		const text = readText(file);
-		const bases = [...text.matchAll(/const\s+(\w+)\s*=\s*window\.decadeUI\.resource\.getAsset\(\s*"([a-z-]+)"\s*,\s*"([^"]*)"\s*\)/g)];
+		const bases = [...text.matchAll(/const\s+(\w+)\s*=\s*window\.decadeUI\.resource\.getAsset\(\s*"([a-z0-9-]+)"\s*,\s*"([^"]*)"\s*\)/g)];
 		if (!bases.length) continue;
 		for (const [, name, id, base] of bases) {
 			const files = listPackFiles(id);
@@ -246,7 +247,7 @@ function listPackFiles(id) {
 	// 路由必然落在包内；共享文件不得走 getAsset 而应走扩展根路径（手杀取消按钮的 QX.png 曾因此破图）。
 	for (const file of [...SCAN_FILES, ...packUiFiles]) {
 		const text = readText(file);
-		for (const m of text.matchAll(/resource\.getAsset\(\s*["']([a-z-]+)["']\s*,\s*["']([^"']+)["']\s*\)/g)) {
+		for (const m of text.matchAll(/resource\.getAsset\(\s*["']([a-z0-9-]+)["']\s*,\s*["']([^"']+)["']\s*\)/g)) {
 			const [, id, literal] = m;
 			if (literal.includes("${")) continue;
 			if (!exists(packFile(id, ""))) continue;
@@ -396,7 +397,9 @@ function listPackFiles(id) {
 		const file = path.posix.join(STYLE_CSS_DIR, name);
 		for (const raw of cssPathRefs(readText(file))) {
 			const rel = path.posix.normalize(path.posix.join(path.posix.dirname(file), raw));
-			if (exists(rel) || exists(`${rel}.png`)) continue;
+			// 本体 v1.11.7 apps/core/image/character/hidden_image.jpg (c3788b3...)：特意跨到宿主公共暗将图。
+            if (name === "layout.css" && rel === "../../image/character/hidden_image.jpg") continue;
+            if (exists(rel) || exists(`${rel}.png`)) continue;
 			const owner = SIX.find(id => exists(packFile(id, rel)));
 			if (owner) violations.push(`${file}: "${raw}" 已迁入 ${owner} 包（样式专属样式应随包内 CSS 引用）`);
 			else violations.push(`${file}: "${raw}" 解析为 "${rel}"，扩展根与六套样式包内都不存在（404）`);

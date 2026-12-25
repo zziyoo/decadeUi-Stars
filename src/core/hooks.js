@@ -11,7 +11,17 @@ export function initHooks() {
 	// target可选状态显示
 	lib.hooks["checkTarget"].push(function decadeUI_selectable(target) {
 		const list = ["selected", "selectable"];
-		target.classList[list.some(s => target.classList.contains(s)) ? "remove" : "add"]("un-selectable");
+		const selectable = list.some(s => target.classList.contains(s));
+		target.classList[selectable ? "remove" : "add"]("un-selectable");
+		if (!selectable) {
+			target.ChupaizhishiXSelectable = false;
+			const animation = window.decadeUI?.animation;
+			if (target.ChupaizhishiXid) {
+				animation?.stopSpine?.(target.ChupaizhishiXid);
+				delete target.ChupaizhishiXid;
+			}
+			animation?.stopTargetIndicator?.(target);
+		}
 	});
 
 	// 视为卡牌样式适配
@@ -55,7 +65,7 @@ export function initHooks() {
 		if (_status.event?.name !== "chooseToUse" || _status.event.type !== "phase" || ui.confirm?.lastChild.link !== "cancel") return;
 		const UIconfig = readRawStyleValue();
 		let innerHTML = UIconfig !== "othersOff" || UIconfig === "on" ? "回合结束" : "结束出牌";
-		if (UIconfig === "onlineUI") innerHTML = "取消";
+		if (UIconfig === "onlineUI" || UIconfig === "threedol") innerHTML = "取消";
 		else if (_status.event.skill || (ui.selected?.cards ?? []).length > 0) {
 			innerHTML = UIconfig === "off" ? `<img draggable='false' src=${decadeUIPath}ui/assets/lbtn/uibutton/QX.png>` : "取消";
 		} else if (UIconfig === "off") {

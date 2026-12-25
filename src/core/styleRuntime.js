@@ -6,7 +6,7 @@
  */
 
 /** 配置键 newDecadeStyle 的全部合法取值（顺序即 playerN.css 序号顺序，见任务书§9与P0审计§1.4） */
-export const STYLE_CONFIG_VALUES = ["on", "off", "othersOff", "onlineUI", "babysha", "codename"];
+export const STYLE_CONFIG_VALUES = ["on", "off", "othersOff", "onlineUI", "babysha", "codename", "threedol"];
 
 /** 默认样式配置值 */
 export const DEFAULT_STYLE_VALUE = "on";
@@ -19,6 +19,7 @@ export const STYLE_TO_SKIN = {
 	onlineUI: "online",
 	babysha: "baby",
 	codename: "codename",
+	threedol: "online",
 };
 
 /** 配置值 → 模块ID（任务书§7模块ID命名规范） */
@@ -29,13 +30,14 @@ export const STYLE_TO_MODULE = {
 	onlineUI: "online",
 	babysha: "baby",
 	codename: "codename",
+	threedol: "ol3d",
 };
 
 /** 默认皮肤 */
 export const DEFAULT_SKIN = "shizhounian";
 
 /** 这些样式的定位CSS由 decadeLayout.css 的 data-decade-layout="on" 规则驱动 */
-export const DECADE_LAYOUT_STYLE_VALUES = ["on", "othersOff", "onlineUI", "babysha", "codename"];
+export const DECADE_LAYOUT_STYLE_VALUES = ["on", "othersOff", "onlineUI", "babysha", "codename", "threedol"];
 
 // ---------------- 模块级便捷函数（游戏运行时专用；不依赖实例化） ----------------
 // 依赖 window.lib / window.decadeUIName（分别由本体与 extension.js 注入，均先于本扩展代码执行）。

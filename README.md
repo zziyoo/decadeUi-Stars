@@ -1,6 +1,6 @@
 ## 扩展介绍
 
-无名杀游戏的界面美化扩展
+无名杀游戏的界面美化扩展。Stars 采用独立样式分包与模块管理，v1.5.3 同步新版骨骼动画与兼容修复，新增 OL3D 样式分包（Alt+7），目标本体版本 1.11.7。
 
 ## 使用帮助
 
@@ -10,6 +10,7 @@
 - [前缀角标注册](docs/prefix-mark-api.md) - 武将前缀角标的配置方法
 - [动态皮肤配置](docs/dynamic-skin-api.md) - Spine骨骼动画皮肤的配置方法
 - [露头头像配置](docs/outcrop-avatar-api.md) - 露头头像的目录结构和API
+- [动画运行库与兼容说明](docs/animation-runtimes.md) - Spine/SK 运行库版本说明
 - [骨骼动画定位](docs/spine-positioning-api.md) - Spine骨骼动画定位系统说明
 - [版本更新日志](docs/update.md) - 十周年UI版本更新日志
 - [报错兜底处理](docs/secret.md) - 与无名杀版本不匹配下游玩方法
