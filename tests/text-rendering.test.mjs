@@ -13,7 +13,8 @@ test("Core 修复已安装的旧手杀包文字，无须修改独立包版本或
 	assert.match(popup,/margin-left:\s*3px/);
 	assert.match(popup,/font-size:\s*25px/);
 	assert.match(popup,/font-family:\s*"HYZLSJ"/);
-	assert.match(popup,/-webkit-text-stroke:\s*1px #ab8d35/);
+	assert.match(popup,/color:\s*#ffffff/);
+	assert.match(popup,/-webkit-text-stroke:\s*1px #000/);
 	assert.match(popup,/-webkit-text-fill-color:\s*currentColor/);
 	for(const selector of [
 		'body[data-style="off"] #arena > .player > .damage',
@@ -58,4 +59,9 @@ test("Stars 开战冷缓存仍使用已装样式资源和原倍率，布局像�
 		assert.equal(node.scaleY,node.scale);
 		assert.equal(node._scaleWithDocumentZoom,false);
 	}
+});
+
+test("mobile outcrop cap is below foreground layers",()=>{
+ const layout=readFileSync(new URL("../src/styles/layout.css",import.meta.url),"utf8");
+ assert.match(layout,/data-dynamic-skin-outcrop="on"[^{}]*> \.cap\s*\{[^}]*z-index:\s*0\s*!important/);
 });
