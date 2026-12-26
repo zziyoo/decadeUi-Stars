@@ -14,7 +14,7 @@ test("Core 修复已安装的旧手杀包文字，无须修改独立包版本或
 	assert.match(popup,/font-size:\s*25px/);
 	assert.match(popup,/font-family:\s*"HYZLSJ"/);
 	assert.match(popup,/color:\s*#ffffff/);
-	assert.match(popup,/-webkit-text-stroke:\s*1px #000/);
+	assert.match(popup,/-webkit-text-stroke:\s*0(?:px)?(?:\s+transparent)?/);
 	assert.match(popup,/-webkit-text-fill-color:\s*currentColor/);
 	for(const selector of [
 		'body[data-style="off"] #arena > .player > .damage',
@@ -61,7 +61,14 @@ test("Stars 开战冷缓存仍使用已装样式资源和原倍率，布局像�
 	}
 });
 
-test("mobile outcrop cap is below foreground layers",()=>{
+test("mobile battle does not render a second decorative cap over the rounded mask",()=>{
  const layout=readFileSync(new URL("../src/styles/layout.css",import.meta.url),"utf8");
- assert.match(layout,/data-dynamic-skin-outcrop="on"[^{}]*> \.cap\s*\{[^}]*z-index:\s*0\s*!important/);
+ assert.match(layout,/data-dynamic-skin-outcrop="on"[^{}]*> \.cap\s*\{[^}]*display:\s*none\s*!important/);
+});
+
+test("plain skill popup glyphs explicitly use opaque white fill without stroke, independent of nature colors",()=>{
+ const css=readFileSync(new URL("../src/styles/animation.css",import.meta.url),"utf8");
+ const rule=css.match(/\.damage\.skill-popup[^{}]*> :is\(\.char-left, \.char-right\)\s*\{([^}]+)\}/)?.[1]||"";
+ assert.match(rule,/-webkit-text-fill-color:\s*#ffffff\s*!important/);
+ assert.match(rule,/-webkit-text-stroke:\s*0(?:px)?\s*!important/);
 });
