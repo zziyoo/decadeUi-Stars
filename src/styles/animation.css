@@ -382,6 +382,7 @@
 	font-size: 30px;
 	font-weight: bold;
 	color: #ffffff;
+	-webkit-text-fill-color: currentColor;
 	text-shadow: 0 0 4px #000;
 	opacity: 1;
 	z-index: 9999;
@@ -399,13 +400,19 @@
 	font-weight: bold;
 	top: 80px;
 	color: #ffffff;
+	-webkit-text-fill-color: currentColor;
 	text-shadow: 0 0 4px #000;
 	opacity: 1;
 	z-index: 91;
 	pointer-events: none;
 }
 
-/* 字符样式 - 通用 */
+/* 字符样式 - 通用；填色跟随实际文字颜色（包括富文本的属性色）。 */
+.damage.skill-popup > span,
+.damage.skill-popup > div,
+.damage.skill-popup > div span {
+	-webkit-text-fill-color: currentColor;
+}
 .damage.skill-popup > span {
 	display: inline-block;
 	opacity: 0;
@@ -459,4 +466,51 @@
 	100% {
 		opacity: 0;
 	}
+}
+
+/* 已安装的 mobile 模块也需要兼容：Core 用更高特异性的选择器恢复纯色文字，
+   不要求玩家重新安装样式包，也不覆盖按钮 ::before 的图片或其他主题。 */
+body[data-style="off"] #arena > .player > .damage,
+body[data-style="off"] #arena > .player > .damage > .damage-child2 {
+	background: none;
+	-webkit-background-clip: padding-box;
+	background-clip: padding-box;
+	color: #f0d775;
+	-webkit-text-fill-color: currentColor;
+}
+
+body[data-style="off"] #arena > .player > .damage > .damage-child {
+	-webkit-text-stroke: 1px #102030;
+}
+
+body[data-style="off"] #arena > .damage.skill-popup,
+body[data-style="off"] #arena > .player > .damage.skill-popup {
+	background: none;
+	-webkit-background-clip: padding-box;
+	background-clip: padding-box;
+	color: #f0d775;
+	-webkit-text-fill-color: currentColor;
+	-webkit-text-stroke: 1px #ab8d35;
+	text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+
+body[data-style="off"] #arena > .damage.skill-popup {
+	margin-top: -9px;
+	margin-left: 3px;
+	font-size: 25px;
+	font-family: "HYZLSJ";
+}
+
+body[data-style="off"] :is(.skill-control, .skill-controlzuoshou) > :is(.enable, .trigger) > *,
+body[data-style="off"] :is(.skill-control, .skill-controlzuoshou) .numText {
+	background-image: none;
+	-webkit-background-clip: padding-box;
+	background-clip: padding-box;
+	color: #f0d775;
+	-webkit-text-fill-color: currentColor;
+	text-shadow: 0 1px 2px #3e362a;
+}
+
+body[data-style="off"] :is(.skill-control, .skill-controlzuoshou) .numText-child {
+	display: none;
 }
