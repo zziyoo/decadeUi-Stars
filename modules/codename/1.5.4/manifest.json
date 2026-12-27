@@ -2,7 +2,7 @@
 	"schema": 1,
 	"id": "codename",
 	"name": "名将杀样式",
-	"version": "1.5.3",
+	"version": "1.5.4",
 	"type": "style",
 	"core": ">=1.5.3",
 	"dependencies": [

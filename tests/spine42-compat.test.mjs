@@ -45,15 +45,19 @@ test('ordinary spine runtime retains its original bundled script path', async ()
 test('unselectable overlay stays below health/identity and hand-style QHLY cap stays below dynamic canvas', () => {
   const root = new URL('../', import.meta.url);
   const standard = existsSync(new URL('src/styles/player2.css', root));
+  const installed = standard ? null : JSON.parse(readFileSync(new URL("modules/installed.json", root), "utf8")).modules;
   const styles = standard
     ? Array.from({length: 7}, (_, i) => `src/styles/player${i + 1}.css`)
-    : ['decade','mobile','ol3d','baby','yjcm','online','codename'].map(x => `modules/${x}/${x === "mobile" ? "1.5.4" : "1.5.3"}/player.css`);
+    : ['decade','mobile','ol3d','baby','yjcm','online','codename'].map(x => `modules/${x}/${installed[x].version}/player.css`);
   for (const file of styles) {
     const css = readFileSync(new URL(file, root), 'utf8');
     assert.match(css, /\.player\s*>\s*\.mask\s*\{[^}]*z-index:\s*6;/, file);
-    assert.match(css, /\.player\s*>\s*\.hp-wrap\s*\{[^}]*z-index:\s*7;/, file);
+    const healthLayer = Number(css.match(/\.player\s*>\s*\.hp-wrap\s*\{[^}]*z-index:\s*(\d+);/)?.[1]);
+    const identityLayer = Number(css.match(/#arena > \.player:not\(\.minskin\) > \.identity\s*\{[^}]*z-index:\s*(\d+);/)?.[1]);
+    assert.ok(healthLayer > 6 && healthLayer < 12, file + " health above mask, below effects");
+    assert.ok(identityLayer > 6 && identityLayer < 12, file + " identity above mask, below effects");
   }
-  const mobile = readFileSync(new URL(standard ? 'src/styles/player2.css' : 'modules/mobile/1.5.4/player.css', root), 'utf8');
+  const mobile = readFileSync(new URL(standard ? 'src/styles/player2.css' : `modules/mobile/${installed.mobile.version}/player.css`, root), 'utf8');
   assert.match(mobile, /#arena\[data-dynamic-skin-outcrop="on"\]\s*>\s*\.player\.d-skin\s*>\s*\.skinYh/);
   assert.match(mobile, /\.skinYh\s*\{[^}]*z-index:\s*4\s*!important;[^}]*top:\s*calc\(-8% - 0.5px\)\s*!important;/);
 });

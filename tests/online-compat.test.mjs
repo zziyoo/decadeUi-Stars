@@ -71,7 +71,7 @@ test("联机武将标记广播在独立接收环境中能够创建、刷新并�
 	assert.equal(local.player.marks.id.text.background[0],"target3");
 });
 test("斗转星移和千幻的全局body:has选择器不再参与武将卡子树样式失效",()=>{
-	for(const file of ["layout.css","../../modules/mobile/1.5.4/player.css"]) {
+	for(const file of ["layout.css","../../modules/mobile/1.5.5/player.css"]) {
 		const css=readFileSync(new URL("../src/styles/"+file,import.meta.url),"utf8");
 		assert.equal(/body:has\(/.test(css),false,file);
 	}
@@ -136,8 +136,8 @@ test("未安装十周年的接收端继续使用本体武将标记结构",()=>{
 });
 test("Stars移动样式包升级后旧版安装可识别更新",()=>{
 	const installed=JSON.parse(readFileSync(new URL("../modules/installed.json",import.meta.url),"utf8"));
-	assert.equal(installed.modules.mobile.version,"1.5.4");
-	const manifest=JSON.parse(readFileSync(new URL("../modules/mobile/1.5.4/manifest.json",import.meta.url),"utf8"));
+	assert.equal(installed.modules.mobile.version,"1.5.5");
+	const manifest=JSON.parse(readFileSync(new URL("../modules/mobile/1.5.5/manifest.json",import.meta.url),"utf8"));
 	assert.equal(manifest.version,installed.modules.mobile.version);
 	assert.equal(manifest.id,"mobile");
 	assert.ok(manifest.entry.css.includes("player.css"));

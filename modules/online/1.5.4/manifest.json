@@ -1,8 +1,8 @@
 {
 	"schema": 1,
-	"id": "ol3d",
-	"name": "OL3D样式",
-	"version": "1.5.3",
+	"id": "online",
+	"name": "Online样式",
+	"version": "1.5.4",
 	"type": "style",
 	"core": ">=1.5.3",
 	"dependencies": [
@@ -24,8 +24,9 @@
 		]
 	},
 	"deadRefs": [
+		"image/ui/effects/XZ.jpg",
 		"image/ui/effects/KXZ.jpg",
-		"image/ui/effects/XZ.jpg"
+		"image/styles/decade/border_campOL1.png"
 	],
 	"capabilities": [
 		"player-frame",
