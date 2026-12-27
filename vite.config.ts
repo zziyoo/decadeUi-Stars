@@ -8,7 +8,6 @@ export default defineConfig(({ mode }) => ({
 	plugins: [
 		viteStaticCopy({
 			targets: [
-				{ src: "sk/.gitkeep", dest: "sk" },
 				{ src: "src/libs", dest: "src" },
 				{ src: "src/styles", dest: "src" },
 				{ src: "src/config/*.css", dest: "src/config" },

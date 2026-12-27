@@ -30,45 +30,35 @@ function fixture(t,playSpine,gl=true) {
 	game.playAudio=()=>{};
 	get.itemtype=p=>p?.isPlayer?"player":null;
 	const player=()=>({isPlayer:true,isUnseen:()=>false,node:{avatar:{style:{backgroundImage:"url(test)"}}}});
-	const canvas={width:2560,height:1440,style:{zIndex:"12"}};
+	const canvas={width:2560,height:1440,clientWidth:1280,clientHeight:720,style:{zIndex:"12"}};
 	const stopped=[];
 	globalThis.decadeUI={
 		extensionName:"test",delay:()=>{},getRandom:()=>1,
 		dialog:{create(name,parent){const el=new Element(name);parent?.appendChild(el);return el}},
-		animation:{gl:gl?{}:null,renderer:{},canvas,getSpineBounds:()=>null,playSpine,stopSpine:h=>stopped.push(h)},
+		animation:{gl:gl?{}:null,canvas,hasSpine:()=>false,loadSpine(_name,_type,ok,fail){this.ok=ok;this.fail=fail;},getSpineBounds:()=>({size:{x:1000,y:500}}),playSpine,stopSpine:h=>stopped.push(h)},
 	};
 	return {source:player(),target:player(),canvas,stopped};
 }
-test("冷缓存也播放 Spine；布局比例 1.2 不再受 backing DPR 和页面缩放重复影响",t=>{
-	let sprite;
-	const handle={id:1};
-	const {source,target,canvas,stopped}=fixture(t,s=>{sprite=s;return handle});
+test("冷缓存用旧画布加载后播放，按可视宽度而非 DPR 缓冲计算倍率",t=>{
+	let played;
+	const {source,target,canvas}=fixture(t,(id,opts)=>{played=[id,opts.scale]});
 	playKillEffect(source,target);
-	const effect=ui.window.children[0];
-	assert.equal(effect.children.some(c=>c.className==="li-big"),false);
-	assert.equal(sprite.name,"effect_jisha1");
-	assert.equal(effect.style.zIndex,11);
-	for(const width of [1280,960]){
-		const node={_containerRect:{width,height:720},bounds:{size:{x:1000,y:500}},_scaleWithDocumentZoom:true};
-		sprite.onready(node);
-		assert.equal(node.scale,width/1000*CONFIG.KILL_SCALE);
-		assert.equal(node.scaleX,node.scale);
-		assert.equal(node.scaleY,node.scale);
-		assert.equal(node._scaleWithDocumentZoom,false);
-	}
+	assert.equal(played,undefined);
+	assert.equal(ui.window.children.length,1);
+	decadeUI.animation.ok();
+	assert.deepEqual(played,["effect_jisha1",1.28*CONFIG.KILL_SCALE]);
 	assert.equal(canvas.style.zIndex,"12");
 	t.mock.timers.tick(CONFIG.KILL_CLOSE);
-	assert.deepEqual(stopped,[handle]);
 	assert.equal(ui.window.children.length,0);
 });
-test("只有实际播放失败才降级；重复报错和关闭后的报错不追加特效",t=>{
-	let sprite;const {source,target}=fixture(t,s=>{sprite=s;return {id:1}});
+test("重复加载失败和关闭后回调不追加第二次降级特效",t=>{
+	const {source,target}=fixture(t,()=>assert.fail("bad load cannot play"));
 	playKillEffect(source,target);
 	const effect=ui.window.children[0];
-	sprite.onerror(new Error("加载失败"));sprite.onerror(new Error("重复"));
+	decadeUI.animation.fail();decadeUI.animation.fail();
 	assert.equal(effect.children.filter(c=>c.className==="li-big").length,1);
 	t.mock.timers.tick(CONFIG.KILL_CLOSE);
-	sprite.onerror(new Error("关闭后"));
+	decadeUI.animation.ok();
 	assert.equal(ui.window.children.length,0);
 });
 test("无 WebGL 时只创建一次 DOM 降级效果",t=>{

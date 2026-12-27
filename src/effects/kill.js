@@ -28,7 +28,7 @@ export function playKillEffect(source, target) {
 	const effect = create("effect-window", null, {
 		backgroundColor: "rgba(0,0,0,0.7)",
 		transition: "all 4s",
-		// 处理区卡牌为 10，共享全屏 Spine 画布为 12。
+		// 处理区卡牌为 10，普通全屏 Spine 画布为 12。
 		zIndex: 11,
 	});
 
@@ -49,42 +49,29 @@ export function playKillEffect(source, target) {
 	// 播放音效
 	game.playAudio("../extension", decadeUI.extensionName, "audio/kill_effect_sound.mp3");
 
-	// 共享动画支持懒加载。首播时 bounds 尚未缓存并不代表资源缺失。
-	// 以实际视觉容器宽度缩放，由渲染器只补一次 DPR；不使用 backing pixels，
-	// 也不用临时改共享画布层级（每帧同步样式会覆盖，连续击杀还会互相干扰）。
+	// Native 1.5.2 renderer: load metadata first, then play on its own full-screen surface.
 	ui.window.appendChild(effect);
 	ui.refresh(effect);
 	const anim = decadeUI.animation;
-	let fallbackStarted = false;
+	let closed = false, failed = false;
 	const fallback = () => {
-		if (fallbackStarted || !effect.isConnected) return;
-		fallbackStarted = true;
+		if (closed || failed || !effect.isConnected) return;
+		failed = true;
 		fallbackKillEffect(effect, victim);
 	};
-	let handle;
-	if (anim?.gl && anim.renderer && anim.playSpine) {
+	const play = () => {
+		if (closed || failed || !effect.isConnected) return;
 		try {
-			handle = anim.playSpine({
-				name: "effect_jisha1",
-				onready(node) {
-					const scale = (node._containerRect?.width / node.bounds?.size?.x) * CONFIG.KILL_SCALE;
-					if (!Number.isFinite(scale) || scale <= 0) throw new Error("击杀特效尺寸无效");
-					node._scaleWithDocumentZoom = false;
-					node.scale = node.scaleX = node.scaleY = scale;
-				},
-				onerror: fallback,
-			});
-		} catch (error) {
-			console.warn("[effect_jisha1] 播放失败", error);
-		}
-	}
-	if (handle) {
-		// 关闭特效时取消可能仍在加载的节点；不影响其他共享画布动画。
-		setTimeout(() => anim.stopSpine?.(handle), CONFIG.KILL_CLOSE);
-	} else {
-		fallback();
-	}
-
+			const bounds = anim.getSpineBounds("effect_jisha1");
+			const scale = anim.canvas.clientWidth / bounds?.size?.x * CONFIG.KILL_SCALE;
+			if (!(scale > 0) || !Number.isFinite(scale)) return fallback();
+			anim.playSpine("effect_jisha1", {scale});
+		} catch { fallback(); }
+	};
+	if (!anim?.gl) fallback();
+	else if (anim.hasSpine("effect_jisha1")) play();
+	else anim.loadSpine("effect_jisha1", "skel", play, fallback);
+	setTimeout(() => {closed = true;}, CONFIG.KILL_CLOSE);
 	decadeUI.delay(CONFIG.KILL_DELAY);
 	effect.style.backgroundColor = "rgba(0,0,0,0)";
 	effect.close(CONFIG.KILL_CLOSE);

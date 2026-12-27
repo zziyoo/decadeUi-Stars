@@ -46,26 +46,23 @@ test("Stars 开战冷缓存仍使用已装样式资源和原倍率，布局像�
 		lib.config["extension_十周年UI-Stars_newDecadeStyle"]=style;
 		globalThis.decadeUIName="十周年UI-Stars";
 		game.removeGlobalSkill=()=>{};game.playAudio=()=>{};
-		let sprite;
+		let sprite, loaded;
 		globalThis.decadeUI={extensionName:"test",animation:{
-			gl:{},renderer:{},getSpineBounds:()=>null,playSpine(s){sprite=s;return{id:1}}
+			gl:{},canvas:{clientWidth:1280,clientHeight:720,width:2560,height:1440},hasSpine:()=>false,
+			loadSpine(id,type,ok){loaded=ok;assert.equal(id,name);assert.equal(type,"skel");},
+			getSpineBounds:()=>({size:{x:1000,y:1000}}),playSpine(s){sprite=s;}
 		}};
 		await animateSkill.mx_start.content();
-		assert.equal(sprite?.name,name);
-		const node={_containerRect:{width:1280,height:720},bounds:{size:{x:1000,y:1000}},_scaleWithDocumentZoom:true};
-		sprite.onready(node);
-		assert.equal(node.scale,0.72*factor);
-		assert.equal(node.scaleX,node.scale);
-		assert.equal(node.scaleY,node.scale);
-		assert.equal(node._scaleWithDocumentZoom,false);
+		assert.equal(sprite,undefined);loaded();
+		assert.equal(sprite?.name,name);assert.equal(sprite.scale,0.72*factor);
 	}
 });
-
-test("mobile battle does not render a second decorative cap over the rounded mask",()=>{
- const layout=readFileSync(new URL("../src/styles/layout.css",import.meta.url),"utf8");
- assert.match(layout,/data-dynamic-skin-outcrop="on"[^{}]*> \.cap\s*\{[^}]*display:\s*none\s*!important/);
+test("mobile battle uses its old single portrait canvas mask without an extra cap",()=>{
+	const factory=readFileSync(new URL("../src/ui/player-element.js",import.meta.url),"utf8");
+	assert.doesNotMatch(factory,/cap:\s*element\.create\("cap"/);
+	const layout=readFileSync(new URL("../src/styles/layout.css",import.meta.url),"utf8");
+	assert.match(layout,/data-dynamic-skin-outcrop="on"[^{}]*> \.dynamic-wrap\s*\{[^}]*clip-path:\s*none/);
 });
-
 test("plain skill popup glyphs explicitly use opaque white fill without stroke, independent of nature colors",()=>{
  const css=readFileSync(new URL("../src/styles/animation.css",import.meta.url),"utf8");
  const rule=css.match(/\.damage\.skill-popup[^{}]*> :is\(\.char-left, \.char-right\)\s*\{([^}]+)\}/)?.[1]||"";

@@ -5,7 +5,6 @@
 
 import { lib, game, ui, get, ai, _status } from "noname";
 import { getModuleSystem } from "./../core/moduleSystem.js";
-import { applyGroupCapImage } from "./groupCapImage.js";
 
 /**
  * 处理势力样式V2（强制样式2）
@@ -112,7 +111,6 @@ export function definePlayerGroupProperty() {
 				this.node.campWrap.dataset.camp = camp;
 
 				handleGroupStyleV2.call(this, group);
-				applyGroupCapImage(this.node.cap, camp);
 			},
 		},
 	});

@@ -679,22 +679,6 @@
 	opacity: 1 !important;
 }
 
-/** 动皮帽子 */
-#arena > .player > .cap {
-	z-index: 6;
-	display: none;
-	pointer-events: none;
-	background-size: 100% 100%;
-}
-
-#arena[data-dynamic-skin-outcrop="on"] > .player.d-skin > .cap,
-#arena[data-dynamic-skin-outcrop="on"] > .player.d-skin2 > .cap {
-	width: 100%;
-	height: 20%;
-	top: -9%;
-	display: block;
-}
-
 /** 动态皮肤 */
 .player > .dynamic-wrap {
 	display: block;
@@ -708,14 +692,6 @@
 	background-repeat: no-repeat;
 	pointer-events: none;
 	z-index: 5;
-}
-
-/* 动皮露头开启 */
-#arena[data-dynamic-skin-outcrop="on"] .player > .dynamic-wrap {
-	border-top-left-radius: 100px 40px;
-	border-top-right-radius: 100px 40px;
-	border-bottom-right-radius: 8px;
-	border-bottom-left-radius: 8px;
 }
 
 .player > .dynamic-wrap > .animation-player {
@@ -760,11 +736,6 @@
 .player.d-skin > .dynamic-wrap > .primary-bg,
 .player.d-skin2 > .dynamic-wrap > .deputy-bg {
 	opacity: 1;
-}
-
-#arena[data-dynamic-skin-outcrop="on"] > .player > .dynamic-wrap {
-	clip-path: url(#mobile-dskin-bg-clip);
-	-webkit-clip-path: url(#mobile-dskin-bg-clip);
 }
 
 #arena:not(.observe) > .player[data-position="0"].unseen.d-skin > .dynamic-wrap > .primary-bg,
@@ -1562,38 +1533,5 @@
 .player .playerjiu {
 	background: linear-gradient(to bottom, rgba(255, 0, 0, 0) 25%, rgba(255, 0, 0, 0.4) 50%, rgb(255, 0, 0.8) 150%);
 }
-#arena > .player.d-skin > .camp-wrap,
-#arena > .player.d-skin2 > .camp-wrap {
-	z-index: auto !important;
-}
-
-#arena > .player.d-skin > .camp-wrap > .camp-back,
-#arena > .player.d-skin2 > .camp-wrap > .camp-back,
-#arena > .player.d-skin > .camp-wrap > .camp-border,
-#arena > .player.d-skin2 > .camp-wrap > .camp-border {
-	z-index: 3 !important;
-}
-
-#arena > .player.d-skin > .camp-wrap > .avatar-name,
-#arena > .player.d-skin2 > .camp-wrap > .avatar-name,
-#arena > .player.d-skin > .camp-wrap > .avatar-name-default,
-#arena > .player.d-skin2 > .camp-wrap > .avatar-name-default,
-#arena > .player.d-skin > .camp-wrap > .camp-name,
-#arena > .player.d-skin2 > .camp-wrap > .camp-name {
-	z-index: 3;
-}
-
-/* 千幻换肤小窗覆盖对局，露头装饰不得穿透小窗。 */
-body.dui-qhly-skin-window-open #arena > .player > .cap {
-	visibility: hidden !important;
-}
-
 
 /* NOTE: 上游死引用已按原解析目标改写指针（目标文件上游不存在，行为=404），详见 manifest.deadRefs */
-
-/* 千幻的 skinYh 圆顶需位于共享动皮画布(z=5)下方，并贴合 108% 容器顶部。 */
-#arena[data-dynamic-skin-outcrop="on"] > .player.d-skin > .skinYh,
-#arena[data-dynamic-skin-outcrop="on"] > .player.d-skin2 > .skinYh {
-	z-index: 4 !important;
-	top: calc(-8% - 0.5px) !important;
-}

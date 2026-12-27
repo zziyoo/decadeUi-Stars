@@ -2,7 +2,7 @@
 	"schema": 1,
 	"id": "mobile",
 	"name": "移动版样式",
-	"version": "1.5.5",
+	"version": "1.5.6",
 	"type": "style",
 	"core": ">=1.5.3",
 	"dependencies": [

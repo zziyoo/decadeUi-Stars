@@ -9,9 +9,10 @@ import { lib, game, ui, get, ai, _status } from "noname";
 import { skillDefines, cardDefines, chupaiAnimations } from "./configs/skillAnimations.js";
 import { cardTriggers } from "./configs/cardTriggers.js";
 
-function stopChupaiAnimation(animation, player) {
+export function stopChupaiAnimation(animation, player) {
 	if (!player) return;
 	player.ChupaizhishiXSelectable = false;
+	delete player.ChupaizhishiXPending;
 	if (player.ChupaizhishiXTimer) {
 		clearTimeout(player.ChupaizhishiXTimer);
 		delete player.ChupaizhishiXTimer;
@@ -20,8 +21,23 @@ function stopChupaiAnimation(animation, player) {
 		animation.stopSpine(player.ChupaizhishiXid);
 		delete player.ChupaizhishiXid;
 	}
-	// handle 可能被外部扩展覆盖或提前删除，按父玩家再兜底清理一次。
-	animation.stopTargetIndicator?.(player);
+}
+
+// 1.5.2 的播放器在冷加载时不能同步返回节点。选牌已结束的旧回调不能复活循环特效。
+export function playTargetIndicator(animation, element, config) {
+	const request = {};
+	element.ChupaizhishiXPending = request;
+	const clear = () => {
+		if (element.ChupaizhishiXPending === request) delete element.ChupaizhishiXPending;
+	};
+	const play = () => {
+		if (element.ChupaizhishiXPending !== request) return;
+		clear();
+		if (!element.isConnected || !element.ChupaizhishiXSelectable || !element.classList.contains("selectable")) return;
+		element.ChupaizhishiXid = animation.playSpine({ name: config.name, loop: true }, { parent: element, scale: config.scale });
+	};
+	if (animation.hasSpine(config.name)) play();
+	else animation.loadSpine(config.name, "skel", play, clear);
 }
 
 /**
@@ -72,7 +88,7 @@ export function initSkillAnimations(animation) {
 		player.ChupaizhishiXSelectable = player.classList.contains("selectable");
 
 		const startAnimation = element => {
-			if (element.ChupaizhishiXid || element.ChupaizhishiXTimer) return;
+			if (element.ChupaizhishiXid || element.ChupaizhishiXTimer || element.ChupaizhishiXPending) return;
 			window.chupaiload = true;
 			element.ChupaizhishiXTimer = setTimeout(() => {
 				delete element.ChupaizhishiXTimer;
@@ -80,10 +96,7 @@ export function initSkillAnimations(animation) {
 				const config = decadeUI.config.chupaizhishi;
 				const animConfig = chupaiAnimations[config];
 				if (config !== "off" && animConfig) {
-					element.ChupaizhishiXid = animation.playSpine(
-						{ name: animConfig.name, loop: true },
-						{ parent: element, scale: animConfig.scale, targetIndicator: true }
-					);
+					playTargetIndicator(animation, element, animConfig);
 				}
 			}, DELAY);
 		};
@@ -95,10 +108,7 @@ export function initSkillAnimations(animation) {
 				const selectable = target.classList.contains("selectable");
 				if (selectable === target.ChupaizhishiXSelectable) continue;
 				if (selectable) {
-					// 同一目标进入下一次选牌周期前，先清掉上一次可能遗留的
-					// record/node，禁止通过容器重新显示旧循环动画。
-					animation.stopTargetIndicator?.(target);
-					delete target.ChupaizhishiXid;
+					stopChupaiAnimation(animation, target);
 					target.ChupaizhishiXSelectable = true;
 					startAnimation(target);
 				} else {

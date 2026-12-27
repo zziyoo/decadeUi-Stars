@@ -7,8 +7,6 @@ import { readRawStyleValue, getStyleConfigKey } from "./../../core/styleRuntime.
 import { lib, game, ui, _status } from "noname";
 import { saveDynamicSkinPreference } from "../dynamicSkinPreference.js";
 import { UI_ANIMATION } from "../../constants.js";
-import { applyDynamicBackgroundConfig } from "../../animation/backgroundAnimation.js";
-import { refreshSharedDynamicZoomCompatibility } from "../../animation/SharedDynamicPlayer.js";
 
 /**
  * 扩展开关点击处理
@@ -195,15 +193,7 @@ export function onDynamicSkinClick(value) {
 	}
 }
 
-export function onDynamicSkinZoomCompatClick(enabled) {
-	game.saveConfig("extension_十周年UI-Stars_dynamicSkinZoomCompat", !!enabled);
-	refreshSharedDynamicZoomCompatibility();
-}
 
-export function onDynamicBackgroundClick(value) {
-	game.saveConfig("extension_十周年UI-Stars_dynamicBackground", value);
-	applyDynamicBackgroundConfig(value);
-}
 
 /**
  * 动皮露头更新处理

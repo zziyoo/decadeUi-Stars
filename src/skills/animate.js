@@ -41,20 +41,14 @@ export const animateSkill = {
 			}
 
 			const animation = decadeUI.animation;
-			if (!animation?.gl || !animation.renderer || !animation.playSpine) return;
-
-			// 首播也可懒加载，按实际视觉容器算比例，不再次乘 documentZoom / DPR。
-			animation.playSpine({
-				name: effectName,
-				onready(node) {
-					const size = node.bounds?.size;
-					const rect = node._containerRect;
-					const scale = Math.min(rect?.width / size?.x, rect?.height / size?.y) * scaleFactor;
-					if (!Number.isFinite(scale) || scale <= 0) throw new Error("开场特效尺寸无效");
-					node._scaleWithDocumentZoom = false;
-					node.scale = node.scaleX = node.scaleY = scale;
-				},
-			});
+			if (!animation?.gl) return;
+			const play = () => {
+				const size = animation.getSpineBounds(effectName)?.size;
+				const scale = Math.min(animation.canvas.clientWidth / size?.x, animation.canvas.clientHeight / size?.y) * scaleFactor;
+				if (Number.isFinite(scale) && scale > 0) animation.playSpine({name: effectName, scale});
+			};
+			if (animation.hasSpine(effectName)) play();
+			else animation.loadSpine(effectName, "skel", play);
 		},
 	},
 

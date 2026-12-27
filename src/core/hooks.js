@@ -15,12 +15,12 @@ export function initHooks() {
 		target.classList[selectable ? "remove" : "add"]("un-selectable");
 		if (!selectable) {
 			target.ChupaizhishiXSelectable = false;
+			delete target.ChupaizhishiXPending;
 			const animation = window.decadeUI?.animation;
 			if (target.ChupaizhishiXid) {
 				animation?.stopSpine?.(target.ChupaizhishiXid);
 				delete target.ChupaizhishiXid;
 			}
-			animation?.stopTargetIndicator?.(target);
 		}
 	});
 

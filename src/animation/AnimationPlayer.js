@@ -71,6 +71,12 @@ export class AnimationPlayer {
 		this.BUILT_ID = 0;
 		this._dprAdaptive = false;
 		this.unpackPremultipliedAlpha = false;
+		/**
+		 * 可选的加载路径解析钩子（资源热插拔）：传入"裸动画名"，返回**相对 pathPrefix** 的
+		 * 加载路径。assets/skeletons 仍按裸名键控，游戏侧 API（hasSpine/playSpine/…）不变。
+		 * 未设置时行为与旧版完全一致（pathPrefix + 裸名）。
+		 * @type {((filename: string) => string)|undefined}
+		 */
 		this.assetResolver = undefined;
 
 		Object.defineProperties(this, {
@@ -175,6 +181,7 @@ export class AnimationPlayer {
 		const type = (skelType || "skel").toLowerCase();
 		const manager = this.spine.assetManager;
 		const assets = this.spine.assets;
+		// 加载路径可被 assetResolver 重定向（样式专属动画在样式包内）；键控仍用裸名
 		const resolved = typeof this.assetResolver === "function" ? this.assetResolver(filename) : filename;
 
 		const reader = {
@@ -274,39 +281,16 @@ export class AnimationPlayer {
 
 		const asset = assets[filename];
 		const manager = this.spine.assetManager;
+		// 与 loadSpine 同一解析规则：manager 缓存按解析路径，键控按裸名
 		const resolved = typeof this.assetResolver === "function" ? this.assetResolver(filename) : filename;
 
-	if (!asset.skelRawData) {
-		const prefix = this._getPathPrefix(resolved);
-		const atlas = new spine.TextureAtlas(manager.get(resolved + ".atlas"), path => manager.get(prefix + path));
-		const atlasLoader = new spine.AtlasAttachmentLoader(atlas);
-		if (this.ignoreMissingRegions) {
-			const createPlaceholder = (method, name, path) => {
-				const region = atlas.regions?.[0];
-				if (!region) return null;
-				const attachment = method === "newMeshAttachment" ? new spine.MeshAttachment(name) : new spine.RegionAttachment(name);
-				if (method === "newMeshAttachment") attachment.region = region;
-				else attachment.setRegion(region);
-				if (attachment.color) attachment.color.a = 0;
-				attachment._missingRegion = path;
-				return attachment;
-			};
-			for (const method of ["newRegionAttachment", "newMeshAttachment"]) {
-				const createAttachment = atlasLoader[method].bind(atlasLoader);
-				atlasLoader[method] = (skin, name, path) => {
-					try {
-						return createAttachment(skin, name, path);
-					} catch (error) {
-						if (!String(error?.message).startsWith("Region not found in atlas:")) throw error;
-						console.warn(`[十周年UI] 动态背景缺少 atlas region，已使用透明占位：${path}`);
-						return createPlaceholder(method, name, path);
-					}
-				};
-			}
+		if (!asset.skelRawData) {
+			const prefix = this._getPathPrefix(resolved);
+			const atlas = new spine.TextureAtlas(manager.get(resolved + ".atlas"), path => manager.get(prefix + path));
+			const atlasLoader = new spine.AtlasAttachmentLoader(atlas);
+			asset.skelRawData = asset.skelType === "json" ? new spine.SkeletonJson(atlasLoader) : new spine.SkeletonBinary(atlasLoader);
+			asset.ready = true;
 		}
-		asset.skelRawData = asset.skelType === "json" ? new spine.SkeletonJson(atlasLoader) : new spine.SkeletonBinary(atlasLoader);
-		asset.ready = true;
-	}
 
 		const data = asset.skelRawData.readSkeletonData(manager.get(`${resolved}.${asset.skelType}`));
 		const skeleton = new spine.Skeleton(data);
@@ -411,7 +395,7 @@ export class AnimationPlayer {
 
 		if (this.requestId === undefined) {
 			this.running = true;
-			if (!this.offscreen && !this._cardElement) this.canvas.style.visibility = "visible";
+			if (!this.offscreen) this.canvas.style.visibility = "visible";
 			this.requestId = requestAnimationFrame(this.render.bind(this));
 		}
 
@@ -470,26 +454,6 @@ export class AnimationPlayer {
 		}
 	}
 
-	destroy() {
-		if (this.requestId !== undefined) cancelAnimationFrame(this.requestId);
-		this.requestId = undefined;
-		this.running = false;
-		this.nodes.length = 0;
-		this.canvas?.remove?.();
-		if (this.gl && !this.gl.isContextLost?.()) {
-			try {
-				this.gl.getExtension("WEBGL_lose_context")?.loseContext();
-			} catch (error) {}
-		}
-		if (this.spine) {
-			this.spine.skeletons = [];
-			this.spine.assets = {};
-			if (this.spine.assetManager) this.spine.assetManager.assets = {};
-		}
-		this.onIdle = null;
-		this.gl = null;
-	}
-
 	/**
 	 * 获取骨骼的所有可用动画动作列表
 	 * @param {string} filename - 骨骼文件名（不含扩展名）
@@ -536,17 +500,6 @@ export class AnimationPlayer {
 	render(timestamp) {
 		const canvas = this.canvas;
 		const offscreen = this.offscreen;
-		const cardSurface = !offscreen && !!this._cardElement;
-		if (cardSurface && this.gl.isContextLost?.()) {
-			canvas.style.visibility = "hidden";
-			this.stopSpineAll();
-			this.nodes.length = 0;
-			this.frameTime = this.requestId = undefined;
-			this.running = false;
-			this.onIdle?.(this);
-			return;
-		}
-		if (!offscreen && !canvas.isConnected) this.stopSpineAll();
 		const dpr = this.dprAdaptive ? (offscreen ? this.dpr || 1 : Math.max(window.devicePixelRatio * (window.documentZoom || 1), 1)) : 1;
 
 		const delta = timestamp - (this.frameTime ?? timestamp);
@@ -571,12 +524,6 @@ export class AnimationPlayer {
 			}
 		}
 
-		if (cardSurface && (!canvas.width || !canvas.height) && canvas.isConnected && this.nodes.some(node => !node.completed)) {
-			canvas.style.visibility = "hidden";
-			this.requestId = requestAnimationFrame(this.render.bind(this));
-			return;
-		}
-
 		const eventArgs = { dpr, delta, canvas, frameTime: timestamp };
 
 		for (let i = this.nodes.length - 1; i >= 0; i--) {
@@ -590,11 +537,7 @@ export class AnimationPlayer {
 
 		const gl = this.gl;
 		gl.viewport(0, 0, canvas.width, canvas.height);
-		if (erase || cardSurface) {
-			if (cardSurface) {
-				gl.disable(gl.SCISSOR_TEST);
-				gl.colorMask(true, true, true, true);
-			}
+		if (erase) {
 			gl.clearColor(0, 0, 0, 0);
 			gl.clear(gl.COLOR_BUFFER_BIT);
 		}
@@ -603,7 +546,6 @@ export class AnimationPlayer {
 			this.frameTime = this.requestId = undefined;
 			this.running = false;
 			if (!offscreen) this.canvas.style.visibility = "hidden";
-			this.onIdle?.(this);
 			return;
 		}
 
@@ -660,7 +602,6 @@ export class AnimationPlayer {
 		}
 
 		gl.disable(gl.SCISSOR_TEST);
-		if (cardSurface) canvas.style.visibility = "visible";
 		this.requestId = requestAnimationFrame(this.render.bind(this));
 	}
 }
