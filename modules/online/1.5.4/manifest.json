@@ -1,7 +1,7 @@
 {
 	"schema": 1,
 	"id": "online",
-	"name": "Online样式",
+	"name": "OL经典版",
 	"version": "1.5.4",
 	"type": "style",
 	"core": ">=1.5.3",
