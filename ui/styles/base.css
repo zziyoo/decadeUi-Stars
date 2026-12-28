@@ -2,6 +2,18 @@
  * 基础样式 - 所有样式共用
  */
 
+/* 技能区默认高于文字提示；具体风格可使用更高的层级。 */
+:where(#arena.decadeUI) > :is(.skill-control, .skill-controlzuoshou, .gskill-control) {
+	z-index: 5;
+}
+
+/* 旧分包在这些布局显式声明了 0。兼容 Lite 保留的分包，OL 右手布局仍由样式包设为 8。 */
+#arena.decadeUI[data-new-decade-style="babysha"] > :is(.skill-control, .skill-controlzuoshou),
+#arena.decadeUI[data-new-decade-style="codename"][data-right-layout="on"] > .skill-control,
+#arena.decadeUI:is([data-new-decade-style="onlineUI"], [data-new-decade-style="threedol"])[data-right-layout="off"] > .skill-control {
+	z-index: 5;
+}
+
 /** 武将详情弹窗 */
 /* 注意：各样式有自己的character-dialog定位方式，这里只定义通用变量 */
 .character-dialog {

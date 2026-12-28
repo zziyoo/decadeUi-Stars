@@ -4,8 +4,6 @@
 import { readRawStyleValue } from "./core/styleRuntime.js";
 import { lib, game, ui, get, ai, _status } from "noname";
 
-import { restoreDynamicSkinPreference } from "./config/dynamicSkinPreference.js";
-
 // 核心模块
 import { bootstrapExtension } from "./core/bootstrap.js";
 import { createDecadeUIObject } from "./core/decadeUI.js";
@@ -57,9 +55,6 @@ import { initSkills } from "./skills/index.js";
 import { createLbtnPlugin } from "../ui/lbtn/plugin.js";
 import { createSkillPlugin } from "../ui/skill/plugin.js";
 import { createCharacterPlugin } from "../ui/character/plugin.js";
-
-// 千幻 5.2.1T 第一次执行 precontent 时会强制打开两个动皮开关。
-const initialDynamicSkin = lib.config?.["extension_十周年UI-Stars_dynamicSkin"];
 
 /**
  * 完成核心初始化
@@ -170,8 +165,6 @@ export async function content(config) {
 	// 热更新/重复导入时不要再次覆写无名杀的原始方法。
 	if (!bootstrapExtension()) return;
 
-	restoreDynamicSkinPreference(initialDynamicSkin);
-
 	const decadeUI = createDecadeUIObject();
 	decadeUI.isStars = true;   // 全局名与原版共用，靠这个标记区分"是谁占的"
 	window.decadeUI = decadeUI;
@@ -191,7 +184,7 @@ export async function content(config) {
 		...config,
 		dynamicSkin: lib.config["extension_十周年UI-Stars_dynamicSkin"] ?? false,
 		newDecadeStyle: readRawStyleValue() ?? "on",
-		dynamicSkinOutcrop: !!lib.config["extension_十周年UI-Stars_dynamicSkinOutcrop"],
+		dynamicSkinOutcrop: lib.config["extension_十周年UI-Stars_dynamicSkinOutcrop"] ?? false,
 		rightLayout: lib.config["extension_十周年UI-Stars_rightLayout"] === "on",
 	};
 

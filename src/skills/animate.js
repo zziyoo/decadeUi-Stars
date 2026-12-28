@@ -41,14 +41,12 @@ export const animateSkill = {
 			}
 
 			const animation = decadeUI.animation;
-			if (!animation?.gl) return;
-			const play = () => {
-				const size = animation.getSpineBounds(effectName)?.size;
-				const scale = Math.min(animation.canvas.clientWidth / size?.x, animation.canvas.clientHeight / size?.y) * scaleFactor;
-				if (Number.isFinite(scale) && scale > 0) animation.playSpine({name: effectName, scale});
-			};
-			if (animation.hasSpine(effectName)) play();
-			else animation.loadSpine(effectName, "skel", play);
+			const bounds = animation.getSpineBounds(effectName);
+			if (!bounds) return;
+
+			const { size } = bounds;
+			const scale = Math.min(animation.canvas.width / size.x, animation.canvas.height / size.y) * scaleFactor;
+			animation.playSpine({ name: effectName, scale });
 		},
 	},
 

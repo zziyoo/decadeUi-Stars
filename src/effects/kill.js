@@ -28,8 +28,7 @@ export function playKillEffect(source, target) {
 	const effect = create("effect-window", null, {
 		backgroundColor: "rgba(0,0,0,0.7)",
 		transition: "all 4s",
-		// 处理区卡牌为 10，普通全屏 Spine 画布为 12。
-		zIndex: 11,
+		zIndex: 7,
 	});
 
 	// 击杀者
@@ -49,29 +48,25 @@ export function playKillEffect(source, target) {
 	// 播放音效
 	game.playAudio("../extension", decadeUI.extensionName, "audio/kill_effect_sound.mp3");
 
-	// Native 1.5.2 renderer: load metadata first, then play on its own full-screen surface.
-	ui.window.appendChild(effect);
-	ui.refresh(effect);
+	// 播放Spine动画或降级效果
 	const anim = decadeUI.animation;
-	let closed = false, failed = false;
-	const fallback = () => {
-		if (closed || failed || !effect.isConnected) return;
-		failed = true;
+	const bounds = anim.getSpineBounds("effect_jisha1");
+
+	if (bounds) {
+		const scale = (anim.canvas.width / bounds.size.x) * CONFIG.KILL_SCALE;
+		const canvas = anim.canvas;
+		const originalZIndex = canvas.style.zIndex;
+		canvas.style.zIndex = 10;
+		anim.playSpine("effect_jisha1", { scale });
+		ui.window.appendChild(effect);
+		ui.refresh(effect);
+		setTimeout(() => {
+			canvas.style.zIndex = originalZIndex;
+		}, CONFIG.KILL_CLOSE);
+	} else {
 		fallbackKillEffect(effect, victim);
-	};
-	const play = () => {
-		if (closed || failed || !effect.isConnected) return;
-		try {
-			const bounds = anim.getSpineBounds("effect_jisha1");
-			const scale = anim.canvas.clientWidth / bounds?.size?.x * CONFIG.KILL_SCALE;
-			if (!(scale > 0) || !Number.isFinite(scale)) return fallback();
-			anim.playSpine("effect_jisha1", {scale});
-		} catch { fallback(); }
-	};
-	if (!anim?.gl) fallback();
-	else if (anim.hasSpine("effect_jisha1")) play();
-	else anim.loadSpine("effect_jisha1", "skel", play, fallback);
-	setTimeout(() => {closed = true;}, CONFIG.KILL_CLOSE);
+	}
+
 	decadeUI.delay(CONFIG.KILL_DELAY);
 	effect.style.backgroundColor = "rgba(0,0,0,0)";
 	effect.close(CONFIG.KILL_CLOSE);
@@ -91,6 +86,8 @@ function fallbackKillEffect(effect, victim) {
 	victim.rout.innerHTML = "破敌";
 	victim.rout2.innerHTML = "破敌";
 	victim.rout2.classList.add("shadow");
+
+	ui.window.appendChild(effect);
 
 	// 随机光效
 	const height = ui.window.offsetHeight;

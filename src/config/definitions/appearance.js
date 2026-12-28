@@ -72,7 +72,7 @@ export const outward_title = createCollapseTitle("outward_title", "整体外观"
  */
 export const newDecadeStyle = {
 	name: "切换样式",
-	intro: "切换武将边框样式和界面布局，选择不同设置后游戏会自动重启，电脑端支持alt+123456快捷切换",
+	intro: "切换武将边框样式和界面布局，选择不同设置后游戏会自动重启，电脑端支持Alt+1~7 快捷切换",
 	init: "on",
 	item: {
 		on: "十周年",

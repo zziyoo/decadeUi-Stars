@@ -343,7 +343,7 @@ export function playerSkill(name, type, color, avatar) {
 
 			decadeUI.delay(2500);
 			// 技能特效不属 kill-effect Feature（原版无此开关），这里与原版保持一致的直接调用
-			if (name) decadeUI.effect.skill(player, name, avatar, color);
+			if (name) decadeUI.effect.skill(player, name, avatar);
 		},
 		this,
 		type,

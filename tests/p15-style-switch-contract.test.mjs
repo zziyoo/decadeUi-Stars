@@ -181,7 +181,10 @@ function packManifest(id, version) {
 	const fingerprints = SIX.map(id => {
 		const dir = path.join("modules", id, INSTALLED[id], "image");
 		const files = fs.existsSync(dir) ? [...fs.readdirSync(dir, { recursive: true })].map(String).filter(rel => fs.statSync(path.join(dir, rel)).isFile()) : [];
-		return [id, files.length, crypto.createHash("sha256").update(files.map(rel => rel + digest(path.join(dir, rel))).sort().join("|")).digest("hex")];
+		// 重制版另带独立的一阶边框，其他图片复用经典版。
+		const shared = id === "ol3d" ? files.filter(rel => rel !== path.join("styles", "decade", "border_camp1.png")) : files;
+		if (id === "ol3d") assert.equal(shared.length, files.length - 1);
+		return [id, files.length, crypto.createHash("sha256").update(shared.map(rel => rel + digest(path.join(dir, rel))).sort().join("|")).digest("hex")];
 	});
 	for (const [id, count] of fingerprints) {
 		assert.ok(count > 0, `${id} 的包内 image 目录不应为空：每套样式都拥有自己的专属图片`);

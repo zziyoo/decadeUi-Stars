@@ -397,9 +397,7 @@ function listPackFiles(id) {
 		const file = path.posix.join(STYLE_CSS_DIR, name);
 		for (const raw of cssPathRefs(readText(file))) {
 			const rel = path.posix.normalize(path.posix.join(path.posix.dirname(file), raw));
-			// 本体 v1.11.7 apps/core/image/character/hidden_image.jpg (c3788b3...)：特意跨到宿主公共暗将图。
-            if (name === "layout.css" && rel === "../../image/character/hidden_image.jpg") continue;
-            if (exists(rel) || exists(`${rel}.png`)) continue;
+			if (exists(rel) || exists(`${rel}.png`)) continue;
 			const owner = SIX.find(id => exists(packFile(id, rel)));
 			if (owner) violations.push(`${file}: "${raw}" 已迁入 ${owner} 包（样式专属样式应随包内 CSS 引用）`);
 			else violations.push(`${file}: "${raw}" 解析为 "${rel}"，扩展根与六套样式包内都不存在（404）`);

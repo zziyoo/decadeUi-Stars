@@ -3,7 +3,6 @@
  * 提供玩家角色初始化相关功能，包括动态皮肤、手牌可见、角标等
  */
 
-import { cloneSkinConfig, getDynamicSkinChoice } from "../config/dynamicSkinPreference.js";
 import { readRawStyleValue } from "./../core/styleRuntime.js";
 import { lib, game, ui, get, ai, _status } from "noname";
 import { element } from "../utils/element.js";
@@ -81,9 +80,7 @@ export function createPlayerInit(base) {
 					console.error(`player.init: ${avatars[i]} 没有设置动皮参数`);
 					continue;
 				}
-				const skinName = typeof game.qhly_changeDynamicSkin === "function" ? keys[0] : getDynamicSkinChoice(avatars[i], skins);
-				if (!skinName) continue;
-				const skin = cloneSkinConfig(skins[skinName], skinName);
+				const skin = skins[keys[0]];
 				if (skin.speed === undefined) skin.speed = 1;
 				this.playDynamic(
 					{
